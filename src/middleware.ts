@@ -4,7 +4,7 @@ import { authConfig } from "./auth.config";
 
 const { auth } = NextAuth(authConfig);
 const LOCALES = ["ar", "en"];
-const PUBLIC_PAGES = ["/login", "/forbidden"];
+const PUBLIC_PAGES = ["/login", "/register", "/forbidden"];
 
 export default auth(async function middleware(req) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -17,6 +17,7 @@ export default auth(async function middleware(req) {
     "img-src 'self' data: blob:",
     "font-src 'self' data: https://fonts.gstatic.com",
     "connect-src 'self'",
+    "frame-src 'self' https://www.openstreetmap.org",
     "frame-ancestors 'self'",
     "form-action 'self'",
     "base-uri 'self'",
@@ -43,9 +44,14 @@ export default auth(async function middleware(req) {
   const pathWithoutLocale = hasLocale ? "/" + segments.slice(1).join("/") : pathname;
   const isPublicPage = PUBLIC_PAGES.some((p) => pathWithoutLocale === p || pathWithoutLocale.startsWith(p + "/")) || pathname.startsWith("/api/auth");
   const isAuthenticated = Boolean(req.auth?.user);
+  const userRole = req.auth?.user?.role;
+  const homePath = userRole === "PATIENT" ? `/${locale}/portal` : `/${locale}/dashboard`;
 
-  if (isAuthenticated && pathWithoutLocale === "/login") {
-    const res = NextResponse.redirect(new URL(`/${locale}/dashboard`, req.url));
+  if (
+    isAuthenticated &&
+    (pathWithoutLocale === "/login" || pathWithoutLocale === "/register" || pathWithoutLocale === "/")
+  ) {
+    const res = NextResponse.redirect(new URL(homePath, req.url));
     res.headers.set("Content-Security-Policy", cspHeader);
     return res;
   }

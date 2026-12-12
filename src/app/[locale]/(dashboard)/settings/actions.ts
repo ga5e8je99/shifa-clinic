@@ -27,12 +27,18 @@ export async function updateClinic(formData: FormData) {
   revalidatePath(`/${locale}/settings`);
 }
 
+const STAFF_ROLES: Role[] = ["ADMIN", "DOCTOR", "NURSE", "RECEPTION", "PHARMACIST", "LAB"];
+
 export async function createUser(formData: FormData) {
   const locale = String(formData.get("locale") ?? "ar");
   await requirePermission(locale, "users.write");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const name = String(formData.get("name") ?? "").trim();
+  const rawRole = String(formData.get("role") ?? "RECEPTION") as Role;
+  const role: Role = STAFF_ROLES.includes(rawRole) ? rawRole : "RECEPTION";
+  const rawDoctorId = String(formData.get("doctorId") ?? "").trim();
+  const doctorId = role === "DOCTOR" && rawDoctorId ? rawDoctorId : null;
   if (!email || password.length < 6 || !name) redirect(`/${locale}/settings?error=required`);
 
   const existing = await db.user.findUnique({ where: { email } });
@@ -44,7 +50,8 @@ export async function createUser(formData: FormData) {
       passwordHash: await bcryptjs.hash(password, 10),
       name,
       nameAr: String(formData.get("nameAr") ?? "").trim() || name,
-      role: String(formData.get("role") ?? "RECEPTION") as Role,
+      role,
+      doctorId,
       active: true,
     },
   });

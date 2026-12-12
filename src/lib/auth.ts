@@ -37,6 +37,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.name,
           role: user.role,
           doctorId: user.doctorId,
+          patientId: user.patientId,
           nameAr: user.nameAr,
         };
       },

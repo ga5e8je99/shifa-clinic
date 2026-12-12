@@ -12,14 +12,15 @@ export const PERMISSIONS = [
   "reports.read",
   "settings.read", "settings.write",
   "users.read", "users.write",
+  "portal.access",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-const ALL: Permission[] = [...PERMISSIONS];
+const ALL_STAFF: Permission[] = PERMISSIONS.filter((p) => p !== "portal.access");
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
-  ADMIN: ALL,
+  ADMIN: ALL_STAFF,
   DOCTOR: [
     "patients.read", "patients.write",
     "doctors.read",
@@ -31,6 +32,15 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "pharmacy.read",
     "reports.read",
     "settings.read",
+  ],
+  NURSE: [
+    "patients.read", "patients.write",
+    "doctors.read",
+    "appointments.read", "appointments.write",
+    "encounters.read", "encounters.write",
+    "prescriptions.read",
+    "labs.read", "labs.write",
+    "pharmacy.read",
   ],
   RECEPTION: [
     "patients.read", "patients.write",
@@ -55,6 +65,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "labs.read", "labs.write",
     "reports.read",
   ],
+  PATIENT: ["portal.access"],
 };
 
 export function permissionsFor(role: Role): Permission[] {

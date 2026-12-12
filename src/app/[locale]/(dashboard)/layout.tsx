@@ -31,6 +31,7 @@ export default async function DashboardLayout({
   if (!isLocale(locale)) redirect("/ar/dashboard");
   const l: Locale = locale;
   const user = await requireUser(l);
+  if (user.role === "PATIENT") redirect(`/${l}/portal`);
   const t = getT(l);
 
   const items: NavItem[] = NAV.filter((n) => can(user.role, n.permission)).map((n) => ({

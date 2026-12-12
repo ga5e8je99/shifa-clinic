@@ -10,6 +10,7 @@ export interface SessionUser {
   email: string;
   role: Role;
   doctorId: string | null;
+  patientId: string | null;
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -22,6 +23,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     email: session.user.email ?? "",
     role: session.user.role,
     doctorId: session.user.doctorId,
+    patientId: session.user.patientId,
   };
 }
 
@@ -35,4 +37,11 @@ export async function requirePermission(locale: string, permission: Permission):
   const user = await requireUser(locale);
   if (!can(user.role, permission)) redirect(`/${locale}/forbidden`);
   return user;
+}
+
+export async function requirePatient(locale: string): Promise<SessionUser & { patientId: string }> {
+  const user = await requireUser(locale);
+  if (user.role !== "PATIENT") redirect(`/${locale}/dashboard`);
+  if (!user.patientId) redirect(`/${locale}/forbidden`);
+  return user as SessionUser & { patientId: string };
 }

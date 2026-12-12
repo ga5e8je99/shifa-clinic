@@ -25,8 +25,8 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const headerList = await headers();
-  const nonce = headerList.get("x-nonce") ?? undefined;
+  // Opt into dynamic rendering so Next.js applies the per-request CSP nonce to its scripts.
+  await headers();
 
   return (
     <html lang={locale} dir={dirFor(locale)} suppressHydrationWarning>
@@ -37,9 +37,11 @@ export default async function LocaleLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
         />
-        <style nonce={nonce} />
       </head>
-      <body className="min-h-screen bg-background text-foreground antialiased">
+      <body
+        className="min-h-screen bg-background text-foreground antialiased"
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>

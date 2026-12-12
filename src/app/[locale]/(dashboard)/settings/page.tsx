@@ -22,7 +22,11 @@ export default async function SettingsPage({
   const l = isLocale(locale) ? locale : "ar";
   const t = getT(l);
   const user = await requirePermission(l, "settings.read");
-  const [clinic, users] = await Promise.all([db.clinic.findFirst(), db.user.findMany({ orderBy: { createdAt: "asc" } })]);
+  const [clinic, users, doctors] = await Promise.all([
+    db.clinic.findFirst(),
+    db.user.findMany({ orderBy: { createdAt: "asc" } }),
+    db.doctor.findMany({ where: { active: true }, orderBy: { name: "asc" } }),
+  ]);
   const canWrite = can(user.role, "settings.write");
 
   return (
@@ -79,7 +83,8 @@ export default async function SettingsPage({
 
       {can(user.role, "users.write") ? (
         <section className="rounded-xl bg-card p-5 ring-1 ring-foreground/10">
-          <h2 className="mb-4 text-sm font-semibold">{t("settings.newUser")}</h2>
+          <h2 className="text-sm font-semibold">{t("settings.newUser")}</h2>
+          <p className="mb-4 mt-1 text-xs text-muted-foreground">{t("settings.staffHint")}</p>
           {error === "email" ? <p className="mb-3 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{t("settings.emailExists")}</p> : null}
           <form action={createUser} className="space-y-4">
             <input type="hidden" name="locale" value={l} />
@@ -90,11 +95,23 @@ export default async function SettingsPage({
               <Field label={t("settings.password")}><input type="password" name="password" required minLength={6} className={inputClass} dir="ltr" /></Field>
               <Field label={t("settings.role")}>
                 <select name="role" className={inputClass}>
-                  {["ADMIN", "DOCTOR", "RECEPTION", "PHARMACIST", "LAB"].map((r) => (
+                  {["ADMIN", "DOCTOR", "NURSE", "RECEPTION", "PHARMACIST", "LAB"].map((r) => (
                     <option key={r} value={r}>{t(`roles.${r}` as MsgKey)}</option>
                   ))}
                 </select>
               </Field>
+              {doctors.length > 0 ? (
+                <Field label={t("settings.linkedDoctor")}>
+                  <select name="doctorId" defaultValue="" className={inputClass}>
+                    <option value="">{t("common.none")}</option>
+                    {doctors.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {l === "ar" ? d.nameAr : d.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              ) : null}
             </div>
             <div className="flex justify-end"><SubmitButton>{t("settings.newUser")}</SubmitButton></div>
           </form>

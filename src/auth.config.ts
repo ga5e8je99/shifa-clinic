@@ -17,7 +17,8 @@ export const authConfig: NextAuthConfig = {
         token.id = user.id as string;
         token.role = (user as { role?: Role }).role;
         token.doctorId = (user as { doctorId?: string | null }).doctorId ?? null;
-        token.nameAr = (user as { nameAr?: string }).nameAr ?? null;
+        token.patientId = (user as { patientId?: string | null }).patientId ?? null;
+        token.nameAr = (user as { nameAr?: string | null }).nameAr ?? null;
       }
       return token;
     },
@@ -26,6 +27,7 @@ export const authConfig: NextAuthConfig = {
         session.user.id = token.id as string;
         session.user.role = token.role as Role;
         session.user.doctorId = (token.doctorId as string | null) ?? null;
+        session.user.patientId = (token.patientId as string | null) ?? null;
         session.user.nameAr = (token.nameAr as string | null) ?? null;
       }
       return session;

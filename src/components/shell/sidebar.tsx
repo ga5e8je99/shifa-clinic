@@ -12,6 +12,7 @@ export interface NavItem {
   key: MsgKey;
   href: string;
   icon: string;
+  exact?: boolean;
 }
 
 const ICONS: Record<string, typeof LayoutDashboard> = {
@@ -43,7 +44,8 @@ export function Sidebar({
   appProduct: string;
 }) {
   const pathname = usePathname();
-  const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const active = (item: NavItem) =>
+    item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
 
   return (
     <aside className="hidden w-60 shrink-0 border-e border-border bg-card lg:block">
@@ -59,7 +61,7 @@ export function Sidebar({
       <nav className="flex flex-col gap-0.5 p-3">
         {items.map((item) => {
           const Icon = ICONS[item.icon] ?? LayoutDashboard;
-          const isActive = active(item.href);
+          const isActive = active(item);
           return (
             <Link
               key={item.href}
@@ -86,7 +88,9 @@ export function MobileNav({ items, labels }: { items: NavItem[]; labels: Record<
     <div className="flex gap-1 overflow-x-auto border-b border-border bg-card px-3 py-2 lg:hidden">
       {items.map((item) => {
         const Icon = ICONS[item.icon] ?? LayoutDashboard;
-        const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+        const isActive = item.exact
+          ? pathname === item.href
+          : pathname === item.href || pathname.startsWith(item.href + "/");
         return (
           <Link
             key={item.href}

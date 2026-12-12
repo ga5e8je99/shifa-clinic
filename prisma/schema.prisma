@@ -10,9 +10,11 @@ datasource db {
 enum Role {
   ADMIN
   DOCTOR
+  NURSE
   RECEPTION
   PHARMACIST
   LAB
+  PATIENT
 }
 
 enum Gender {
@@ -117,9 +119,11 @@ model User {
   active       Boolean   @default(true)
   locale       String    @default("ar")
   doctorId     String?
+  patientId    String?   @unique
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   doctor       Doctor?   @relation(fields: [doctorId], references: [id])
+  patient      Patient?  @relation(fields: [patientId], references: [id])
 
   @@index([role])
 }
@@ -178,6 +182,7 @@ model Patient {
   emergencyPhone      String?
   active              Boolean       @default(true)
   createdAt           DateTime      @default(now())
+  user                User?
   appointments        Appointment[]
   encounters          Encounter[]
   prescriptions       Prescription[]

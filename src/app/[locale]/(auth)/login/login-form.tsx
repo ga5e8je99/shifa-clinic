@@ -1,18 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { authenticate } from "./actions";
-
-interface DemoAccount {
-  email: string;
-  role: string;
-  name: string;
-}
 
 export function LoginForm({
   locale,
   labels,
-  demoAccounts,
   callbackUrl,
 }: {
   locale: string;
@@ -21,10 +15,9 @@ export function LoginForm({
     password: string;
     signin: string;
     error: string;
-    demoAccounts: string;
-    demoHint: string;
+    noAccount: string;
+    createAccount: string;
   };
-  demoAccounts: DemoAccount[];
   callbackUrl: string;
 }) {
   const [state, formAction, pending] = useActionState(authenticate, undefined);
@@ -42,11 +35,12 @@ export function LoginForm({
             name="email"
             type="email"
             dir="ltr"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/20"
-            placeholder="name@clinic.demo"
+            placeholder="name@clinic.com"
           />
         </div>
         <div className="space-y-1.5">
@@ -56,6 +50,7 @@ export function LoginForm({
             name="password"
             type="password"
             dir="ltr"
+            autoComplete="current-password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -74,27 +69,15 @@ export function LoginForm({
         </button>
       </form>
 
-      <div className="rounded-xl border border-dashed border-border bg-muted/40 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{labels.demoAccounts}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{labels.demoHint}</p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {demoAccounts.map((account) => (
-            <button
-              key={account.email}
-              type="button"
-              onClick={() => {
-                setEmail(account.email);
-                setPassword("Demo@1234");
-              }}
-              className="rounded-lg border border-border bg-background px-3 py-2 text-start text-xs transition hover:border-primary/50 hover:bg-accent"
-            >
-              <span className="block font-semibold text-foreground">{account.name}</span>
-              <span className="block text-muted-foreground" dir="ltr">{account.email}</span>
-              <span className="mt-1 inline-block rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">{account.role}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <p className="text-center text-sm text-muted-foreground">
+        {labels.noAccount}{" "}
+        <Link
+          href={`/${locale}/register`}
+          className="font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          {labels.createAccount}
+        </Link>
+      </p>
     </div>
   );
 }

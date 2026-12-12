@@ -6,6 +6,7 @@ declare module "next-auth" {
   interface User {
     role?: Role;
     doctorId?: string | null;
+    patientId?: string | null;
     nameAr?: string | null;
   }
   interface Session {
@@ -15,6 +16,7 @@ declare module "next-auth" {
       email?: string | null;
       role: Role;
       doctorId: string | null;
+      patientId: string | null;
       nameAr: string | null;
     };
   }
@@ -25,6 +27,7 @@ declare module "next-auth/jwt" {
     id?: string;
     role?: Role;
     doctorId?: string | null;
+    patientId?: string | null;
     nameAr?: string | null;
   }
 }
