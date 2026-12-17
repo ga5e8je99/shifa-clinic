@@ -1,3 +1,5 @@
+![Project cover](assets/cover.png)
+
 # Shifa Clinic · عيادات شفاء
 
 A bilingual clinic management app: a staff dashboard and a patient portal, in Arabic (default, RTL) and English (LTR), built on the Next.js App Router with PostgreSQL.
